@@ -1,0 +1,1 @@
+console.log("Sorin static site loaded at", new Date().toISOString());

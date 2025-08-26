@@ -1,0 +1,23 @@
+name: deploy-static-site
+on:
+  push:
+    branches: [ main ]
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build (optional)
+        run: |
+          echo "No build step; deploying ./dist as-is"
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: YOUR_REGION
+      - name: Sync to S3
+        run: aws s3 sync ./dist s3://YOUR_BUCKET_NAME/ --delete
+      - name: Invalidate CloudFront (optional)
+        run: aws cloudfront create-invalidation --distribution-id YOUR_DISTRIBUTION_ID --paths "/*" || true
